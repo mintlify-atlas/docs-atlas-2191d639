@@ -1,97 +1,98 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "hexyl — Command-Line Hex Viewer"
+description: "A modern hex viewer for the terminal with colored output, multiple display bases, and rich formatting options."
 ---
 
-## Setting up
+`hexyl` is a fast, colorful hex viewer for the terminal. It distinguishes different categories of bytes using color — NULL bytes, printable ASCII, whitespace, control characters, and non-ASCII bytes each get their own color, making binary data far easier to read at a glance.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install hexyl on Linux, macOS, Windows, or from source via cargo.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get up and running with your first hex dump in minutes.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Options Reference" icon="list" href="/usage/options-reference">
+    Complete reference for every flag and option hexyl supports.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Color Configuration" icon="palette" href="/configuration/colors">
+    Customize the color scheme to match your terminal theme.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What hexyl does
 
-Everything you need to create world-class documentation.
+hexyl reads files or standard input and displays the raw bytes in a formatted table with three panels:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+- **Offset panel** — the byte position of each row (left)
+- **Hex panel** — the byte values in your chosen base (middle)
+- **Character panel** — a human-readable representation (right)
 
-## Need inspiration?
+Each byte is colored based on its category:
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+| Category | Example bytes | Default color |
+|---|---|---|
+| NULL bytes | `0x00` | Bright black |
+| Printable ASCII | `0x20`–`0x7E` | Cyan |
+| ASCII whitespace | `0x09`–`0x0D`, `0x20` | Green |
+| Other ASCII | Control chars | Green |
+| Non-ASCII | `0x80`–`0xFF` | Yellow |
+
+## Get started
+
+<Steps>
+  <Step title="Install hexyl">
+    Install using your system package manager or cargo:
+    ```bash
+    # macOS
+    brew install hexyl
+
+    # Ubuntu/Debian
+    sudo apt install hexyl
+
+    # Rust/cargo
+    cargo install hexyl
+    ```
+  </Step>
+  <Step title="View a file">
+    Pass any file path as an argument:
+    ```bash
+    hexyl /bin/ls
+    ```
+  </Step>
+  <Step title="Pipe from stdin">
+    hexyl works with pipes too:
+    ```bash
+    echo "Hello, hexyl!" | hexyl
+    ```
+  </Step>
+  <Step title="Explore options">
+    Use `--help` to see all available options, or browse the [Options Reference](/usage/options-reference).
+    ```bash
+    hexyl --help
+    ```
+  </Step>
+</Steps>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Multiple display bases" icon="hashtag" href="/usage/options-reference">
+    Show byte values in hexadecimal, binary, octal, or decimal.
+  </Card>
+  <Card title="Flexible input control" icon="sliders" href="/usage/input-output">
+    Skip bytes, limit length, and display offsets using plain numbers or units like `4KiB` or `0xff`.
+  </Card>
+  <Card title="Character tables" icon="table" href="/usage/options-reference">
+    Choose from default, ASCII, codepage-437, EBCDIC (codepage-1047), or braille character representations.
+  </Card>
+  <Card title="Color customization" icon="paintbrush" href="/configuration/colors">
+    Override any color category via environment variables using named colors or RGB hex values.
+  </Card>
+  <Card title="C include output" icon="file-code" href="/usage/options-reference">
+    Export binary data as a C array with `--include`, compatible with `xxd -i`.
+  </Card>
+  <Card title="Library API" icon="cube" href="/advanced/library-usage">
+    Use hexyl as a Rust library with the `PrinterBuilder` API for programmatic hex output.
+  </Card>
+</CardGroup>

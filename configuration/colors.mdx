@@ -1,0 +1,99 @@
+---
+title: "Color configuration"
+description: "Customize hexyl's color output for each byte category"
+---
+
+hexyl uses color to distinguish five byte categories in the hex and character panels. All colors can be changed via environment variables, and two built-in color schemes are available.
+
+## Default color scheme
+
+By default, hexyl assigns a fixed color to each byte category:
+
+| Category | Byte range | Default color |
+|---|---|---|
+| NULL bytes | `0x00` | Bright black (dark gray) |
+| Printable ASCII | `0x21`–`0x7E` | Cyan |
+| ASCII whitespace | `0x09`–`0x0D`, `0x20` | Green |
+| Other ASCII control characters | `0x01`–`0x08`, `0x0E`–`0x1F`, `0x7F` | Green |
+| Non-ASCII bytes | `0x80`–`0xFF` | Yellow |
+
+The offset column on the left side of the output also has its own color, which defaults to bright black.
+
+## Color schemes
+
+hexyl includes two built-in color schemes, selectable with `--color-scheme`.
+
+### `default`
+
+The standard color scheme described above. Each byte category maps to a single fixed color.
+
+### `gradient`
+
+Applies per-byte gradient colors rather than a single color per category:
+
+- **NULL bytes** — bright black (same as default)
+- **Printable ASCII** (`0x21`–`0x7E`) — a cyan-to-green gradient, with each code point receiving a distinct shade
+- **Non-printable ASCII** (whitespace and other control characters, excluding `0x00`) — a pink-to-violet gradient
+- **Non-ASCII bytes** (`0x80`–`0xFF`) — a red-to-yellow-to-white heatmap, one shade per byte value
+
+The gradient scheme makes byte distribution patterns visually apparent at a glance.
+
+```bash
+hexyl --color-scheme=gradient file.bin
+```
+
+<Note>
+The `--color-scheme` flag affects gradient rendering only. Environment variable overrides for individual byte categories apply to the `default` scheme; the `gradient` scheme uses computed RGB values and is not affected by the `HEXYL_COLOR_*` variables.
+</Note>
+
+## Print the color table
+
+Use `--print-color-table` to display all five byte categories rendered in their current colors:
+
+```bash
+hexyl --print-color-table
+```
+
+This is useful after setting `HEXYL_COLOR_*` environment variables to confirm that the colors were parsed and applied correctly before running hexyl on a file.
+
+## Disabling colors
+
+| Method | Effect |
+|---|---|
+| `--color never` | Always disables color output |
+| `--color auto` | Only uses colors when stdout is a terminal |
+| `--color always` | Always uses colors (default) |
+| `--color force` | Enables colors even when `NO_COLOR` is set |
+| `--plain` | Disables colors (equivalent to `--color never` plus other plain-output options) |
+
+hexyl respects the [`NO_COLOR`](https://no-color.org/) environment variable. If `NO_COLOR` is set to any value, color output is suppressed regardless of the `--color` setting—unless `--color force` is explicitly passed.
+
+## Customizing colors via environment variables
+
+Individual byte categories can be recolored by setting environment variables before running hexyl. Changes take effect immediately without any configuration file.
+
+| Variable | Colors |
+|---|---|
+| `HEXYL_COLOR_NULL` | NULL byte (`0x00`) |
+| `HEXYL_COLOR_ASCII_PRINTABLE` | Printable ASCII characters (`0x21`–`0x7E`) |
+| `HEXYL_COLOR_ASCII_WHITESPACE` | ASCII whitespace (tab, newline, carriage return, etc.) |
+| `HEXYL_COLOR_ASCII_OTHER` | Other ASCII control characters (not NULL, not whitespace) |
+| `HEXYL_COLOR_NONASCII` | Non-ASCII bytes (`0x80`–`0xFF`) |
+| `HEXYL_COLOR_OFFSET` | The offset column on the left |
+
+### Accepted color values
+
+- **Named colors:** `black`, `blue`, `cyan`, `green`, `magenta`, `red`, `yellow`, `white`
+- **Bright variants:** `bright black`, `bright blue`, `bright cyan`, `bright green`, `bright magenta`, `bright red`, `bright yellow`, `bright white`
+- **RGB hex:** `#rrggbb` (e.g., `#ff7f99`)
+
+If an unrecognized value is supplied, hexyl silently falls back to the default color for that category.
+
+### Example
+
+```bash
+HEXYL_COLOR_ASCII_PRINTABLE=blue \
+HEXYL_COLOR_ASCII_WHITESPACE="bright green" \
+HEXYL_COLOR_ASCII_OTHER="#ff7f99" \
+hexyl file.bin
+```

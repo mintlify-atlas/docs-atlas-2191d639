@@ -1,0 +1,138 @@
+---
+title: "Examples"
+description: "Real-world hexyl usage patterns and workflows"
+---
+
+## Inspecting file headers
+
+Read only the first few bytes to identify a file by its magic bytes:
+
+```bash
+# View first 256 bytes of a PNG file
+hexyl --length=256 image.png
+
+# View first 16 bytes to check magic bytes
+hexyl -n 16 /usr/bin/ls
+```
+
+## Comparing binary files
+
+View a specific byte range and match the displayed offsets to the real file positions:
+
+```bash
+# View 0x80 bytes starting at offset 0x100, with matching display offset
+hexyl --skip=0x100 --length=0x80 --display-offset=0x100 file.bin
+```
+
+## Working with binary data from streams
+
+hexyl reads from stdin when no file argument is given:
+
+```bash
+# Inspect network data
+nc -l 8080 | hexyl
+
+# Random bytes from /dev/urandom
+hexyl -n 64 /dev/urandom
+
+# Inspect the first bytes of compressed data
+gzip -c file.txt | hexyl -n 32
+```
+
+## Different display modes
+
+### Base
+
+```bash
+# Binary base (8 digits per byte)
+hexyl --base=binary file.bin
+
+# Octal with ASCII border
+hexyl --base=octal --border=ascii file.bin
+```
+
+### Grouping and endianness
+
+```bash
+# Group by 4 bytes, little-endian (useful for 32-bit integers)
+hexyl --group-size=4 --endianness=little file.bin
+
+# Group by 8 bytes, big-endian (short form for group-size)
+hexyl -g 8 file.bin
+```
+
+## Character tables
+
+```bash
+# ASCII-only table (dots for non-printable bytes)
+hexyl --character-table=ascii file.bin
+
+# Codepage 437 (useful for DOS/CP437-encoded files)
+hexyl --character-table=codepage-437 file.bin
+
+# EBCDIC (codepage 1047, useful for mainframe data)
+hexyl --character-table=codepage-1047 mainframe.bin
+
+# Braille representation
+hexyl --character-table=braille file.bin
+```
+
+## Color schemes
+
+```bash
+# Gradient color scheme
+hexyl --color-scheme=gradient file.bin
+
+# No colors (useful in scripts or when piping)
+hexyl --color=never file.bin
+
+# Plain mode: no colors, no border, no character panel
+hexyl --plain file.bin
+```
+
+## Generating C include files
+
+The `--include` / `-i` flag outputs data as a C array, similar to `xxd -i`:
+
+```bash
+# From a file — generates a named C array based on the filename
+hexyl --include firmware.bin > firmware.h
+
+# From stdin — outputs only the raw hex byte list
+cat data.bin | hexyl -i
+```
+
+For a file named `firmware.bin`, the output resembles:
+
+```c
+unsigned char firmware_bin[] = {
+  0x7f, 0x45, 0x4c, 0x46, ...
+};
+unsigned int firmware_bin_len = 512;
+```
+
+## Multiple panels
+
+```bash
+# Automatically size panels to fill the current terminal width
+hexyl --panels=auto large.bin
+
+# Force exactly 4 panels
+hexyl --panels=4 file.bin
+
+# Set a specific terminal column width to calculate panel count from
+hexyl --terminal-width=160 file.bin
+```
+
+## Using with other tools
+
+```bash
+# Page through large output with less (-r preserves ANSI colors)
+hexyl file.bin | less -r
+
+# View a range with display offset matching the real file position
+hexyl --skip=4096 --length=1024 --display-offset=4096 disk.img
+
+# Extract a raw sector and inspect it
+dd if=file.img bs=512 skip=2 count=1 | hexyl
+```

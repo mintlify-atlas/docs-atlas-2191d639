@@ -1,0 +1,161 @@
+---
+title: "Library usage"
+description: "Using hexyl as a Rust library with PrinterBuilder"
+---
+
+hexyl can be used as a Rust library. The primary public API is `PrinterBuilder`, which follows the builder pattern to construct a `Printer` that writes formatted hex output to any `Write` implementor.
+
+<Note>
+  hexyl is primarily a CLI tool. The library API is considered secondary and may change between versions without a semver-breaking release.
+</Note>
+
+## Adding hexyl as a dependency
+
+```toml
+[dependencies]
+hexyl = "0.17.0"
+```
+
+## PrinterBuilder API
+
+### Construction
+
+```rust
+PrinterBuilder::new(writer: &mut Writer) -> Self
+```
+
+Creates a new `PrinterBuilder`. `Writer` must implement `std::io::Write`. The builder is initialized with sensible defaults: colors enabled, both panels shown, Unicode border, squeezing enabled, 2 panels, group size 1, hexadecimal base, big-endian byte order, and the default character table.
+
+### Builder methods
+
+All methods consume and return `Self`, enabling method chaining.
+
+| Method | Type | Description |
+|---|---|---|
+| `.show_color(bool)` | `bool` | Enable or disable ANSI color output. |
+| `.show_char_panel(bool)` | `bool` | Show or hide the character panel on the right. |
+| `.show_position_panel(bool)` | `bool` | Show or hide the offset panel on the left. |
+| `.with_border_style(BorderStyle)` | `BorderStyle` | Set the border style (`Unicode`, `Ascii`, or `None`). |
+| `.enable_squeezing(bool)` | `bool` | Collapse consecutive identical lines into a single `*` marker. |
+| `.num_panels(u64)` | `u64` | Number of hex data panels to display side by side. |
+| `.group_size(u8)` | `u8` | Number of bytes per group. Valid values: `1`, `2`, `4`, `8`. |
+| `.with_base(Base)` | `Base` | Numeric base used to display byte values. |
+| `.endianness(Endianness)` | `Endianness` | Byte order within each group (`Big` or `Little`). Only has an effect when `group_size` is greater than 1. |
+| `.character_table(CharacterTable)` | `CharacterTable` | Mapping from byte values to display characters. |
+| `.include_mode(IncludeMode)` | `IncludeMode` | Output in C include file style instead of the default hex view. |
+| `.color_scheme(ColorScheme)` | `ColorScheme` | Color scheme applied when color output is enabled. |
+| `.build()` | → `Printer` | Consume the builder and construct a `Printer`. |
+
+### Printer methods
+
+Once built, the `Printer` exposes the following public methods:
+
+| Method | Description |
+|---|---|
+| `.display_offset(u64)` | Set a display offset added to the printed byte positions. Returns `&mut Self`. |
+| `.print_all(reader: Reader) -> io::Result<()>` | Print all bytes from `reader` (any `std::io::Read`). Automatically calls `print_header` and `print_footer`. |
+| `.print_header() -> io::Result<()>` | Print the top border line. |
+| `.print_footer() -> io::Result<()>` | Print the bottom border line. |
+
+## Public types
+
+### `Base`
+
+Controls the numeric base used when displaying byte values.
+
+| Variant | Description |
+|---|---|
+| `Binary` | Display bytes in binary (e.g. `01101000`). |
+| `Octal` | Display bytes in octal (e.g. `150`). |
+| `Decimal` | Display bytes in decimal (e.g. `104`). |
+| `Hexadecimal` | Display bytes in hexadecimal (e.g. `68`). This is the default. |
+
+### `BorderStyle`
+
+Controls the characters used to draw the table border around the output.
+
+| Variant | Description |
+|---|---|
+| `Unicode` | Draw borders using Unicode box-drawing characters (`┌`, `─`, `┬`, …). This is the default. |
+| `Ascii` | Draw borders using ASCII characters (`+`, `-`, `\|`). |
+| `None` | Do not draw a border. Separators are replaced with spaces. |
+
+### `CharacterTable`
+
+Controls how byte values are mapped to characters in the character panel.
+
+| Variant | CLI value | Description |
+|---|---|---|
+| `Default` | `default` | Printable ASCII as-is; `⋄` for NULL, ` ` for space, `_` for other ASCII whitespace, `•` for other ASCII control characters, `×` for non-ASCII bytes. |
+| `Ascii` | `ascii` | Printable ASCII as-is, ` ` for space, `.` for everything else. |
+| `CP1047` | `codepage-1047` | Printable EBCDIC (codepage 1047) as-is, ` ` for space, `.` for everything else. |
+| `CP437` | `codepage-437` | Uses codepage 437 for non-ASCII bytes. |
+| `Braille` | `braille` | Uses braille characters for non-printable bytes; special symbols for `\t`, `\n`, `\r`. |
+
+### `ColorScheme`
+
+Controls the color palette applied to output bytes.
+
+| Variant | Description |
+|---|---|
+| `Default` | Bright black for NULL, green for ASCII whitespace and non-printable ASCII, cyan for printable ASCII, yellow for non-ASCII. |
+| `Gradient` | Bright black for NULL, cyan for printable ASCII, a pink-to-violet gradient for non-printable ASCII, a red-to-yellow-to-white heatmap for non-ASCII. |
+
+### `Endianness`
+
+Controls the byte order within each group when `group_size` is greater than 1.
+
+| Variant | Description |
+|---|---|
+| `Big` | Print group bytes in big-endian order. This is the default. |
+| `Little` | Print group bytes in little-endian order. |
+
+### `IncludeMode`
+
+Controls whether output is formatted as a C include file instead of the standard hex view.
+
+| Variant | Description |
+|---|---|
+| `File(String)` | Output a full C array declaration: `unsigned char <name>[] = { … }; unsigned int <name>_len = …;`. The `String` is the source filename (non-alphanumeric characters become `_`). |
+| `Stdin` | Output only the raw hex byte list (no variable declaration), for input from stdin. |
+| `Slice` | Output only the raw hex byte list (no variable declaration). |
+| `Off` | Standard hex view output. This is the default. |
+
+## Complete example
+
+The following example mirrors how `main.rs` uses `PrinterBuilder` (see `src/main.rs:501–514`):
+
+```rust
+use hexyl::{Base, BorderStyle, CharacterTable, ColorScheme, Endianness, IncludeMode, PrinterBuilder};
+use std::io::{self, BufWriter};
+
+fn main() {
+    let data = b"Hello, world! This is a test.";
+    let stdout = io::stdout();
+    let mut writer = BufWriter::new(stdout.lock());
+
+    let mut printer = PrinterBuilder::new(&mut writer)
+        .show_color(false)
+        .show_char_panel(true)
+        .show_position_panel(true)
+        .with_border_style(BorderStyle::Unicode)
+        .enable_squeezing(true)
+        .num_panels(2)
+        .group_size(1)
+        .with_base(Base::Hexadecimal)
+        .endianness(Endianness::Big)
+        .character_table(CharacterTable::Default)
+        .include_mode(IncludeMode::Off)
+        .color_scheme(ColorScheme::Default)
+        .build();
+
+    printer.print_all(data.as_ref()).unwrap();
+}
+```
+
+To display output starting at a non-zero file offset (for example, when you have already skipped bytes from the reader), call `.display_offset` on the `Printer` before printing:
+
+```rust
+printer.display_offset(0x1000);
+printer.print_all(&mut reader).unwrap();
+```

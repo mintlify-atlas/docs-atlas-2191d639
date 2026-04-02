@@ -1,0 +1,76 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "hexyl",
+  "projectDescription": "A command-line hex viewer for the terminal that uses colored output to distinguish different categories of bytes.",
+  "theme": "luma",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "installation", "quickstart"]
+          },
+          {
+            "group": "Usage",
+            "pages": ["usage/basic-usage", "usage/options-reference", "usage/input-output"]
+          },
+          {
+            "group": "Configuration",
+            "pages": ["configuration/colors", "configuration/environment-variables"]
+          },
+          {
+            "group": "Advanced",
+            "pages": ["advanced/library-usage", "advanced/shell-completions", "advanced/examples"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Colored output distinguishing NULL bytes, printable ASCII, ASCII whitespace, other ASCII, and non-ASCII bytes",
+    "Multiple display bases: binary, octal, decimal, hexadecimal",
+    "Configurable byte grouping and endianness (little/big-endian)",
+    "Line squeezing to collapse repeated identical lines",
+    "Multiple character table formats: default, ASCII, codepage-437, codepage-1047 (EBCDIC), braille",
+    "C include file style output (similar to xxd -i)",
+    "Adjustable panels and terminal-width-aware layout",
+    "Customizable colors via environment variables",
+    "Skip and length controls with unit support (kB, MiB, blocks, hex)",
+    "Multiple border styles: Unicode, ASCII, none"
+  ],
+  "publicApiSurface": [
+    "hexyl [FILE]",
+    "--length / -n / -c / -l N",
+    "--skip / -s N",
+    "--block-size SIZE",
+    "--no-squeezing / -v",
+    "--color WHEN (always|auto|never|force)",
+    "--border STYLE (unicode|ascii|none)",
+    "--plain / -p",
+    "--no-characters",
+    "--character-table FORMAT (default|ascii|codepage-437|codepage-1047|braille)",
+    "--color-scheme FORMAT (default|gradient)",
+    "--no-position",
+    "--display-offset / -o N",
+    "--panels N|auto",
+    "--group-size / -g N (1|2|4|8)",
+    "--endianness FORMAT (little|big)",
+    "--base / -b B (binary|octal|decimal|hexadecimal)",
+    "--terminal-width N",
+    "--print-color-table",
+    "--include / -i",
+    "--completion SHELL",
+    "PrinterBuilder (Rust library API)",
+    "HEXYL_COLOR_ASCII_PRINTABLE",
+    "HEXYL_COLOR_ASCII_WHITESPACE",
+    "HEXYL_COLOR_ASCII_OTHER",
+    "HEXYL_COLOR_NULL",
+    "HEXYL_COLOR_NONASCII",
+    "HEXYL_COLOR_OFFSET"
+  ]
+}

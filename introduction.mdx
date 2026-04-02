@@ -1,0 +1,54 @@
+---
+title: "Introduction"
+description: "What hexyl is and why you'd use it"
+---
+
+`hexyl` is a modern hex viewer for the terminal. It uses colored output to distinguish different categories of bytes, making binary data significantly easier to read at a glance than the plain output of traditional tools like `hexdump` or `xxd`.
+
+## Byte categories and colors
+
+hexyl assigns one of five colors to every byte depending on its category:
+
+| Category | Byte range | Default color |
+|---|---|---|
+| NULL bytes | `0x00` | Bright black |
+| Printable ASCII | `0x21`–`0x7E` | Cyan |
+| ASCII whitespace | `0x09`–`0x0D`, `0x20` | Green |
+| Other ASCII control characters | `0x01`–`0x08`, `0x0E`–`0x1F`, `0x7F` | Green |
+| Non-ASCII bytes | `0x80`–`0xFF` | Yellow |
+
+All default colors can be overridden with environment variables such as `HEXYL_COLOR_NULL` and `HEXYL_COLOR_ASCII_PRINTABLE`. Colors accept standard terminal color names (e.g., `bright blue`) or RGB hex values (e.g., `#ff7f99`).
+
+## Output panels
+
+Each line of hexyl output has three panels:
+
+- **Offset panel** (left) — the byte position of the first byte on that row, shown in hexadecimal by default
+- **Hex panel** (middle) — byte values in your chosen base (hexadecimal by default), colored by category
+- **Character panel** (right) — a human-readable character representation of each byte
+
+You can control which panels appear using `--no-position`, `--no-characters`, and `--plain`.
+
+## Use cases
+
+hexyl is well suited for any task that requires inspecting raw bytes directly in the terminal:
+
+- **Inspecting binary files** — executables, archives, images, firmware images
+- **Debugging network protocols** — examine packet captures or raw protocol buffers
+- **Reverse engineering** — identify file format structures, magic bytes, and byte patterns
+- **Comparing binary data** — spot differences between binary files at the byte level
+
+## Comparison with classic tools
+
+`hexdump` and `xxd` have been standard hex viewers for decades. hexyl follows the same concept and adds:
+
+- **Color coding** by byte category, so structural patterns stand out immediately
+- **A clean, bordered layout** with consistent column alignment
+- **Flexible length and skip arguments** that accept human-friendly units like `4KiB`, `1MB`, or `0xff`
+- **Multiple display bases** — hexadecimal, binary, octal, and decimal
+
+hexyl is not designed as a scriptable drop-in replacement for `xxd`, but it is the better choice for interactive inspection of binary data.
+
+## Next step
+
+[Install hexyl](/installation) on your system.

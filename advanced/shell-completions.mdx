@@ -1,0 +1,77 @@
+---
+title: "Shell completions"
+description: "Generate tab completion scripts for your shell"
+---
+
+hexyl can generate shell completion scripts via the `--completion` flag. Completions are produced using the [`clap_complete`](https://crates.io/crates/clap_complete) crate.
+
+## Supported shells
+
+- `bash`
+- `zsh`
+- `fish`
+- `powershell`
+- `elvish`
+
+## Generating completions
+
+<Tip>
+  After installing completions you may need to restart your shell or source your shell configuration file for them to take effect.
+</Tip>
+
+### Bash
+
+Write the completion script to the standard completions directory:
+
+```bash
+hexyl --completion bash > ~/.local/share/bash-completion/completions/hexyl
+```
+
+Or source it directly into the current shell session:
+
+```bash
+source <(hexyl --completion bash)
+```
+
+### Zsh
+
+Write the completion file to a directory on your `fpath`:
+
+```bash
+hexyl --completion zsh > ~/.zfunc/_hexyl
+```
+
+If `~/.zfunc` is not already on your `fpath`, add the following lines to `~/.zshrc`:
+
+```bash
+fpath+=~/.zfunc
+autoload -Uz compinit && compinit
+```
+
+### Fish
+
+Write the completion file to the Fish completions directory:
+
+```bash
+hexyl --completion fish > ~/.config/fish/completions/hexyl.fish
+```
+
+Fish will pick it up automatically on the next shell start.
+
+### PowerShell
+
+Evaluate the completion script directly in your current session:
+
+```powershell
+hexyl --completion powershell | Out-String | Invoke-Expression
+```
+
+To make completions persistent, add this line to your PowerShell profile (`$PROFILE`).
+
+### Elvish
+
+Append the completion script to your Elvish completions library file:
+
+```bash
+hexyl --completion elvish >> ~/.elvish/lib/completions.elv
+```

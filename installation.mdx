@@ -1,0 +1,107 @@
+---
+title: "Installation"
+description: "Install hexyl on Linux, macOS, Windows, and other platforms"
+---
+
+<Note>
+  The current release is **hexyl 0.17.0**. Pre-built binaries for all platforms are available on the [releases page](https://github.com/sharkdp/hexyl/releases).
+</Note>
+
+## Linux
+
+<CodeGroup>
+
+```bash Ubuntu / Debian
+sudo apt install hexyl
+```
+
+```bash Fedora
+sudo dnf install hexyl
+```
+
+```bash Arch Linux
+pacman -S hexyl
+```
+
+```bash Void Linux
+xbps-install hexyl
+```
+
+</CodeGroup>
+
+**Ubuntu older than 19.10 or Debian older than Buster:** Download the `.deb` package from the [releases page](https://github.com/sharkdp/hexyl/releases) and install it manually:
+
+```bash
+sudo dpkg -i hexyl_0.17.0_amd64.deb
+```
+
+Adjust the filename to match the version and architecture you downloaded.
+
+## macOS
+
+<CodeGroup>
+
+```bash Homebrew
+brew install hexyl
+```
+
+```bash MacPorts
+sudo port install hexyl
+```
+
+</CodeGroup>
+
+## Windows
+
+Download a pre-built binary from the [releases page](https://github.com/sharkdp/hexyl/releases), or install via Scoop:
+
+```bash
+scoop install hexyl
+```
+
+<Note>
+  hexyl requires a terminal that supports ANSI escape sequences. ConHost v2 (Windows 10 version 1703 or later) and Windows Terminal (Windows 10 version 1903 or later) both work.
+</Note>
+
+## FreeBSD
+
+```bash
+pkg install hexyl
+```
+
+## Other platforms
+
+| Platform | Command |
+|---|---|
+| NetBSD | `pkgin install hexyl` |
+| OpenBSD | `doas pkg_add hexyl` |
+| Termux | `pkg install hexyl` |
+| Nix | `nix-env -i hexyl` |
+| Guix | `guix package -i hexyl` |
+| Snap | `sudo snap install hexyl` |
+
+For any other platform, check the [releases page](https://github.com/sharkdp/hexyl/releases) for pre-built binaries.
+
+## Via cargo (from source)
+
+<Steps>
+  <Step title="Install Rust">
+    hexyl requires Rust 1.88 or higher. Install Rust using [rustup](https://rustup.rs):
+
+    ```bash
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+    ```
+  </Step>
+  <Step title="Install hexyl">
+    ```bash
+    cargo install hexyl
+    ```
+  </Step>
+</Steps>
+
+To build and install from a local clone of the repository instead:
+
+```bash
+git clone https://github.com/sharkdp/hexyl
+cargo install --path ./hexyl
+```

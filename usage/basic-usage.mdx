@@ -1,0 +1,138 @@
+---
+title: "Basic usage"
+description: "Viewing files and piping data with hexyl"
+---
+
+## Viewing a file
+
+Pass a file path as the positional argument to display its contents:
+
+```bash
+hexyl file.bin
+```
+
+```bash
+hexyl /dev/urandom
+```
+
+## Reading from stdin
+
+When no file argument is given, hexyl reads from standard input:
+
+```bash
+cat file.bin | hexyl
+```
+
+```bash
+echo "hello" | hexyl
+```
+
+You can also pass `-` explicitly as the filename to read from stdin:
+
+```bash
+hexyl -
+```
+
+## Piping to a pager
+
+For large files, pipe the output to a pager. The `-r` flag preserves ANSI color codes:
+
+```bash
+hexyl large.bin | less -r
+```
+
+## Understanding the output
+
+hexyl displays three panels side by side:
+
+- **Offset panel** (left) — the byte offset of the first byte on each line, shown in hexadecimal
+- **Hex bytes panel** (middle) — the raw bytes, color-coded by category
+- **Character panel** (right) — a printable representation of each byte
+
+Bytes are colored by category:
+
+| Color | Category |
+|-------|----------|
+| Bright black | NULL bytes (0x00) |
+| Cyan | Printable ASCII (0x21–0x7E) |
+| Green | ASCII whitespace (0x09–0x0D, 0x20) and other ASCII control characters |
+| Yellow | Non-ASCII bytes (0x80–0xFF) |
+
+<Tip>Run `hexyl --print-color-table` to display a color reference table in your terminal.</Tip>
+
+## Controlling the panels
+
+Each of the three panels can be hidden independently.
+
+Hide the character panel on the right:
+
+```bash
+hexyl --no-characters file.bin
+```
+
+Hide the offset panel on the left:
+
+```bash
+hexyl --no-position file.bin
+```
+
+Use `--plain` / `-p` as a shorthand that combines `--no-characters`, `--no-position`, `--border=none`, and `--color=never`. This is useful for scripting or piping plain output:
+
+```bash
+hexyl --plain file.bin
+hexyl -p file.bin
+```
+
+## Squeezing repeated lines
+
+By default, runs of identical output lines are collapsed to a single `*` to reduce noise:
+
+```bash
+hexyl sparse.bin
+# Repeated lines shown as:
+# *
+```
+
+To disable squeezing and show every line, use `--no-squeezing` / `-v`:
+
+```bash
+hexyl --no-squeezing file.bin
+hexyl -v file.bin
+```
+
+## Border styles
+
+hexyl draws a border around the output using Unicode box-drawing characters by default. You can change this with `--border`:
+
+```bash
+# Unicode border (default)
+hexyl --border unicode file.bin
+
+# ASCII border (compatible with all terminals)
+hexyl --border ascii file.bin
+
+# No border
+hexyl --border none file.bin
+```
+
+<Note>`--plain` implies `--border=none`.</Note>
+
+## Color control
+
+Use `--color` to control when ANSI color codes are emitted:
+
+```bash
+# Always emit colors (default; respects NO_COLOR env var)
+hexyl --color always file.bin
+
+# Only emit colors when output is an interactive terminal
+hexyl --color auto file.bin
+
+# Never emit colors
+hexyl --color never file.bin
+
+# Always emit colors, overriding the NO_COLOR environment variable
+hexyl --color force file.bin
+```
+
+<Note>Setting the `NO_COLOR` environment variable suppresses color output when `--color=always` (the default) is in effect. Use `--color=force` to override it.</Note>

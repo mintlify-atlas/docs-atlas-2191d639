@@ -1,0 +1,304 @@
+---
+title: "Options reference"
+description: "Complete reference for all hexyl command-line options"
+---
+
+## Positional arguments
+
+<ParamField path="query.FILE" type="string">
+  Path to the file to display. If omitted, hexyl reads from stdin. Use `-` to
+  read explicitly from stdin.
+</ParamField>
+
+---
+
+## Input selection
+
+<ParamField path="query.--length" type="string">
+  Read only N bytes from the input. Aliases: `-n`, `-c`, `--bytes`, `-l`.
+
+  N accepts a plain integer, a decimal unit prefix (kB, MB, GB, TB), a binary
+  unit prefix (kiB, MiB, GiB, TiB), or a hexadecimal number.
+
+  | Form | Meaning |
+  |------|---------|
+  | `64` | 64 bytes |
+  | `4KiB` | 4096 bytes |
+  | `0xff` | 255 bytes |
+  | `2block` | 2 × block size (see `--block-size`) |
+
+  ```bash
+  hexyl --length=64 file.bin
+  hexyl -n 4KiB file.bin
+  hexyl -c 0xff file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--skip" type="string">
+  Skip the first N bytes before reading. Alias: `-s`.
+
+  N uses the same unit format as `--length`. A negative value seeks from the
+  end of the file.
+
+  ```bash
+  hexyl --skip=512 file.bin
+  hexyl -s -256 file.bin    # last 256 bytes
+  ```
+</ParamField>
+
+<ParamField path="query.--block-size" type="string" default="512">
+  Sets the size of the `block` / `blocks` unit used in `--length` and `--skip`.
+  Accepts the same unit formats as `--length` (except `block` itself).
+
+  ```bash
+  hexyl --block-size=4096 --length=1block file.bin
+  hexyl --block-size=4kB  --length=2block file.bin
+  ```
+</ParamField>
+
+---
+
+## Output content
+
+<ParamField path="query.--no-squeezing" type="boolean" default="false">
+  Disable line squeezing. By default, consecutive identical output lines are
+  collapsed to a single `*`. This flag forces every line to be printed.
+  Alias: `-v`.
+
+  ```bash
+  hexyl -v file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--plain" type="boolean" default="false">
+  Shorthand for `--no-characters --no-position --border=none --color=never`.
+  Useful for producing plain, script-friendly output. Alias: `-p`.
+
+  ```bash
+  hexyl -p file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--no-characters" type="boolean" default="false">
+  Hide the character panel on the right side of the output.
+
+  ```bash
+  hexyl --no-characters file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--characters" type="boolean">
+  Show the character panel on the right. Alias: `-C`. Use this to re-enable the
+  character panel if it has been previously disabled (for example, in a shell alias
+  that includes `--no-characters`).
+
+  ```bash
+  hexyl --no-characters --characters file.bin   # characters panel visible
+  hexyl -C file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--character-table" type="string" default="default">
+  Controls how raw bytes are mapped to characters in the character panel.
+
+  | Value | Description |
+  |-------|-------------|
+  | `default` | Standard hexyl character mapping |
+  | `ascii` | Pure ASCII representation |
+  | `codepage-437` | IBM CP437 (classic DOS) |
+  | `codepage-1047` | IBM CP1047 (EBCDIC) |
+  | `braille` | Braille dot patterns |
+
+  ```bash
+  hexyl --character-table=codepage-437 file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--color-scheme" type="string" default="default">
+  Sets the color scheme used for the character panel.
+
+  | Value | Description |
+  |-------|-------------|
+  | `default` | Standard category-based colors |
+  | `gradient` | Gradient based on byte value |
+
+  ```bash
+  hexyl --color-scheme=gradient file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--no-position" type="boolean" default="false">
+  Hide the offset panel on the left side of the output. Alias: `-P`.
+
+  ```bash
+  hexyl --no-position file.bin
+  hexyl -P file.bin
+  ```
+</ParamField>
+
+---
+
+## Display formatting
+
+<ParamField path="query.--color" type="string" default="always">
+  Controls when ANSI color codes are emitted.
+
+  | Value | Behavior |
+  |-------|----------|
+  | `always` | Always emit colors (respects `NO_COLOR` env var) |
+  | `auto` | Only when stdout is an interactive terminal |
+  | `never` | Never emit colors |
+  | `force` | Always emit colors, overriding `NO_COLOR` |
+
+  ```bash
+  hexyl --color=auto file.bin
+  hexyl --color=never file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--border" type="string" default="unicode">
+  Sets the border style drawn around the output.
+
+  | Value | Description |
+  |-------|-------------|
+  | `unicode` | Unicode box-drawing characters (default) |
+  | `ascii` | ASCII characters only |
+  | `none` | No border |
+
+  ```bash
+  hexyl --border=ascii file.bin
+  hexyl --border=none file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--display-offset" type="string" default="0">
+  Add N to all displayed byte offsets. Alias: `-o`.
+
+  Accepts the same unit formats as `--length`. A negative value computes an
+  offset relative to the end of the file. Useful when displaying a slice of a
+  larger file and you want offsets to reflect the original file's positions.
+
+  ```bash
+  hexyl --skip=0x200 --display-offset=0x200 file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--base" type="string" default="hexadecimal">
+  Sets the numeric base used to display byte values. Alias: `-b`.
+
+  Accepts a name, short alias, or numeric base:
+
+  | Value | Aliases | Digits per byte |
+  |-------|---------|-----------------|
+  | `hexadecimal` | `x`, `hex`, `16` | 2 |
+  | `decimal` | `d`, `dec`, `10` | 3 |
+  | `octal` | `o`, `oct`, `8` | 3 |
+  | `binary` | `b`, `bin`, `2` | 8 |
+
+  ```bash
+  hexyl --base=binary file.bin
+  hexyl -b octal file.bin
+  hexyl -b 16 file.bin
+  ```
+</ParamField>
+
+---
+
+## Layout
+
+<ParamField path="query.--panels" type="string">
+  Number of hex data panels to display. Pass a positive integer or `auto`.
+
+  - Integer: use exactly that many panels.
+  - `auto`: use the maximum number that fits in the current terminal width.
+  - Default: 2, or fewer if the terminal is not wide enough.
+
+  Conflicts with `--terminal-width`.
+
+  ```bash
+  hexyl --panels=4 file.bin
+  hexyl --panels=auto file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--terminal-width" type="number">
+  Set the assumed terminal column width. hexyl calculates the maximum number of
+  panels that fit within this width.
+
+  Conflicts with `--panels`.
+
+  ```bash
+  hexyl --terminal-width=120 file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--group-size" type="string" default="1">
+  Number of bytes grouped together in the hex panel. Alias: `-g`, `--groupsize`.
+
+  | Value | Grouping |
+  |-------|----------|
+  | `1` | Every byte separate (default) |
+  | `2` | Pairs of bytes |
+  | `4` | 4-byte words |
+  | `8` | 8-byte double words |
+
+  ```bash
+  hexyl --group-size=4 file.bin
+  hexyl -g 2 file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--endianness" type="string" default="big">
+  Byte order used when displaying multi-byte groups. Only meaningful when
+  `--group-size` is greater than 1. Use `-e` as an alias for
+  `--endianness=little`.
+
+  | Value | Description |
+  |-------|-------------|
+  | `big` | Most-significant byte first (default) |
+  | `little` | Least-significant byte first |
+
+  ```bash
+  hexyl --group-size=4 --endianness=little file.bin
+  hexyl -g 4 -e file.bin
+  ```
+
+  <Warning>`--endianness` (and `-e`) cannot be combined with `--include` / `-i`.</Warning>
+</ParamField>
+
+---
+
+## Special output modes
+
+<ParamField path="query.--include" type="boolean" default="false">
+  Output in C include file style, similar to `xxd -i`. Alias: `-i`.
+
+  When reading a named file, the array variable is named after the filename.
+  When reading from stdin, a raw byte list is produced.
+
+  Cannot be combined with `--endianness` or `-e`.
+
+  ```bash
+  hexyl --include file.bin > file.h
+  hexyl -i file.bin
+  ```
+</ParamField>
+
+<ParamField path="query.--print-color-table" type="boolean" default="false">
+  Print a table showing how each byte category is colored, then exit.
+
+  ```bash
+  hexyl --print-color-table
+  ```
+</ParamField>
+
+<ParamField path="query.--completion" type="string">
+  Generate a shell completion script and print it to stdout.
+
+  Supported shells: `bash`, `elvish`, `fish`, `powershell`, `zsh`.
+
+  ```bash
+  hexyl --completion bash > ~/.local/share/bash-completion/completions/hexyl
+  hexyl --completion zsh > ~/.zfunc/_hexyl
+  ```
+</ParamField>

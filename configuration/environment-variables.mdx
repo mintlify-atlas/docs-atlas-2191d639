@@ -1,0 +1,103 @@
+---
+title: "Environment variables"
+description: "Environment variables that control hexyl's behavior"
+---
+
+hexyl reads several environment variables at startup to configure color output. All variables are optional; hexyl falls back to its built-in defaults when they are not set.
+
+## Color variables
+
+Each variable overrides the color used for one byte category. They apply to the `default` color scheme and have no effect when `--color-scheme=gradient` is used.
+
+### `HEXYL_COLOR_NULL`
+
+Colors the NULL byte (`0x00`).
+
+- **Default:** `bright black` (dark gray)
+- **Accepted values:** see [accepted color values](#accepted-color-values)
+
+### `HEXYL_COLOR_ASCII_PRINTABLE`
+
+Colors any non-whitespace printable ASCII character (`0x21`–`0x7E`).
+
+- **Default:** `cyan`
+- **Accepted values:** see [accepted color values](#accepted-color-values)
+
+### `HEXYL_COLOR_ASCII_WHITESPACE`
+
+Colors ASCII whitespace characters: horizontal tab (`0x09`), line feed (`0x0A`), vertical tab (`0x0B`), form feed (`0x0C`), carriage return (`0x0D`), and space (`0x20`).
+
+- **Default:** `green`
+- **Accepted values:** see [accepted color values](#accepted-color-values)
+
+### `HEXYL_COLOR_ASCII_OTHER`
+
+Colors all other ASCII characters—those below `0x80` that are not NULL, not printable, and not whitespace (i.e., most control characters and `DEL`).
+
+- **Default:** `green`
+- **Accepted values:** see [accepted color values](#accepted-color-values)
+
+### `HEXYL_COLOR_NONASCII`
+
+Colors bytes above `0x7F` (`0x80`–`0xFF`).
+
+- **Default:** `yellow`
+- **Accepted values:** see [accepted color values](#accepted-color-values)
+
+### `HEXYL_COLOR_OFFSET`
+
+Colors the file offset panel displayed on the left side of the output.
+
+- **Default:** `bright black`
+- **Accepted values:** see [accepted color values](#accepted-color-values)
+
+## Standard variables
+
+### `NO_COLOR`
+
+If `NO_COLOR` is set to any value, hexyl disables all color output. This follows the [no-color.org](https://no-color.org/) convention.
+
+You can override this behavior with `--color force`:
+
+```bash
+NO_COLOR=1 hexyl --color force file.bin
+```
+
+## Accepted color values
+
+All `HEXYL_COLOR_*` variables accept the same set of values:
+
+| Format | Examples |
+|---|---|
+| Named color | `black`, `blue`, `cyan`, `green`, `magenta`, `red`, `yellow`, `white` |
+| Bright variant | `bright black`, `bright blue`, `bright cyan`, `bright green`, `bright magenta`, `bright red`, `bright yellow`, `bright white` |
+| RGB hex | `#ff0000`, `#abcdef`, `#ff7f99` |
+
+If an unrecognized value is provided, hexyl silently uses the default color for that category.
+
+## Example: setting multiple variables
+
+```bash
+HEXYL_COLOR_NULL="bright red" \
+HEXYL_COLOR_ASCII_PRINTABLE=cyan \
+HEXYL_COLOR_NONASCII="bright yellow" \
+hexyl file.bin
+```
+
+To verify that the colors were applied correctly, use `--print-color-table`:
+
+```bash
+HEXYL_COLOR_NULL="bright red" hexyl --print-color-table
+```
+
+<Tip>
+To make color changes permanent, add the `export` statements to your shell profile (`~/.bashrc`, `~/.zshrc`, or equivalent):
+
+```bash
+export HEXYL_COLOR_NULL="bright red"
+export HEXYL_COLOR_ASCII_PRINTABLE=cyan
+export HEXYL_COLOR_NONASCII="bright yellow"
+```
+
+Changes take effect in new shell sessions, or immediately after running `source ~/.bashrc`.
+</Tip>

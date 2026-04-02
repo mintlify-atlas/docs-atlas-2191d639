@@ -1,0 +1,218 @@
+---
+title: "Input and output"
+description: "Controlling how hexyl reads input and formats output"
+---
+
+## Input sources
+
+### File path
+
+Pass a file path as the positional argument:
+
+```bash
+hexyl file.bin
+hexyl /dev/urandom
+```
+
+### Stdin
+
+Omit the file argument, or pass `-`, to read from standard input:
+
+```bash
+cat file.bin | hexyl
+echo "hello" | hexyl
+hexyl -             # explicit stdin
+```
+
+### Reading partial data
+
+Use `--length` / `-n` to limit how many bytes are read. The argument accepts:
+
+- Plain integers: `64`
+- Decimal unit prefixes: `kB`, `MB`, `GB`, `TB`
+- Binary unit prefixes: `kiB`, `MiB`, `GiB`, `TiB`
+- Hexadecimal values: `0xff`
+- Block units: `block` / `blocks` (size set by `--block-size`)
+
+```bash
+hexyl -n 256 file.bin
+hexyl --length=4KiB file.bin
+hexyl -n 0xff file.bin
+hexyl -c 1MB file.bin        # -c and --bytes are aliases for -n/--length
+```
+
+### Skipping bytes
+
+Use `--skip` / `-s` to skip an initial portion of the input before reading:
+
+```bash
+hexyl --skip=512 file.bin           # skip first 512 bytes
+hexyl -s 4KiB file.bin              # skip first 4 KiB
+```
+
+A negative value seeks from the end of the file, allowing you to inspect a file's tail:
+
+```bash
+hexyl --skip=-512 file.bin          # read the last 512 bytes
+hexyl -s -0x100 file.bin            # read the last 256 bytes
+```
+
+<Note>Negative `--skip` values require a seekable input. Files on disk are seekable; piped stdin is not.</Note>
+
+Combining `--skip` and `--length` to extract a specific window:
+
+```bash
+hexyl --skip=0x200 --length=64 file.bin
+```
+
+### Block size
+
+The `block` / `blocks` unit in `--length` and `--skip` is resolved using the value of `--block-size` (default: 512). This is useful when working with filesystems or disk images where a logical block size differs from 512:
+
+```bash
+hexyl --block-size=4096 --length=1block file.bin   # read first 4096 bytes
+hexyl --block-size=4kB  --length=2block file.bin   # read first 8000 bytes
+```
+
+<Tip>`--block-size` itself accepts the same unit prefixes as `--length`, except `block`.</Tip>
+
+---
+
+## Display bases
+
+By default hexyl shows bytes in hexadecimal (2 digits per byte). Use `--base` / `-b` to change this:
+
+<AccordionGroup>
+  <Accordion title="Hexadecimal (default)">
+    2 digits per byte. Accepts `hexadecimal`, `hex`, `x`, or `16`.
+
+    ```bash
+    hexyl --base=hexadecimal file.bin
+    hexyl -b 16 file.bin
+    ```
+  </Accordion>
+
+  <Accordion title="Decimal">
+    3 digits per byte. Accepts `decimal`, `dec`, `d`, or `10`.
+
+    ```bash
+    hexyl --base=decimal file.bin
+    hexyl -b d file.bin
+    ```
+  </Accordion>
+
+  <Accordion title="Octal">
+    3 digits per byte. Accepts `octal`, `oct`, `o`, or `8`.
+
+    ```bash
+    hexyl --base=octal file.bin
+    hexyl -b 8 file.bin
+    ```
+  </Accordion>
+
+  <Accordion title="Binary">
+    8 digits per byte. Accepts `binary`, `bin`, `b`, or `2`.
+
+    ```bash
+    hexyl --base=binary file.bin
+    hexyl -b 2 file.bin
+    ```
+
+    <Note>Binary mode significantly increases line width. Consider using `--panels=1` or `--terminal-width` to control layout.</Note>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Panels and layout
+
+### Number of panels
+
+Each panel displays 8 bytes per line. By default hexyl shows 2 panels (16 bytes per line), or fewer if the terminal is not wide enough.
+
+Set an explicit panel count:
+
+```bash
+hexyl --panels=4 file.bin    # 32 bytes per line
+hexyl --panels=1 file.bin    # 8 bytes per line
+```
+
+Use `auto` to fill the available terminal width:
+
+```bash
+hexyl --panels=auto file.bin
+```
+
+### Terminal width
+
+If you want to control layout by specifying terminal column count instead of panel count, use `--terminal-width`. hexyl calculates the maximum number of panels that fit within that width:
+
+```bash
+hexyl --terminal-width=160 file.bin
+```
+
+<Warning>`--terminal-width` and `--panels` conflict and cannot be used together.</Warning>
+
+### Byte grouping
+
+Use `--group-size` / `-g` (alias `--groupsize`) to control how many bytes are visually grouped together in the hex panel. Accepted values: `1` (default), `2`, `4`, `8`.
+
+```bash
+hexyl -g 4 file.bin      # group in 4-byte words
+hexyl --group-size=2 file.bin
+```
+
+### Endianness
+
+When `--group-size` is greater than 1, `--endianness` controls the byte display order within each group:
+
+- `big` (default) — most-significant byte first
+- `little` — least-significant byte first
+
+```bash
+hexyl --group-size=4 --endianness=little file.bin
+hexyl -g 4 -e file.bin    # -e is an alias for --endianness=little
+```
+
+<Warning>`--endianness` and `-e` cannot be used with `--include` / `-i`.</Warning>
+
+---
+
+## C include output
+
+The `--include` / `-i` flag produces output in C include file style, similar to `xxd -i`:
+
+```bash
+hexyl --include file.bin
+hexyl -i file.bin > file.h
+```
+
+Example output:
+
+```c
+unsigned char file_bin[] = {
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...
+};
+unsigned int file_bin_len = 1234;
+```
+
+When reading from stdin, hexyl outputs a raw comma-separated byte list without the array wrapper. When reading from a named file, the C variable is derived from the filename.
+
+<Note>Using `-` as the filename is treated as stdin and produces the raw byte list form, not the named-array form.</Note>
+
+---
+
+## Display offset
+
+The `--display-offset` / `-o` option adds a fixed value to all displayed byte positions. This is useful when hexyl is viewing a slice of a larger file and you want the offsets to reflect positions in the original file rather than in the slice:
+
+```bash
+# Skip the first 0x100 bytes and display offsets as if viewing the full file
+hexyl --skip=0x100 --display-offset=0x100 file.bin
+```
+
+The argument accepts the same unit formats as `--length`. A negative value computes an offset relative to the end of the file:
+
+```bash
+hexyl --display-offset=-0x200 file.bin
+```
